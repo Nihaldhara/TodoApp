@@ -1,19 +1,18 @@
-package com.nihaldhara.todoapp
+package com.nihaldhara.todoapp.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,13 +32,23 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.nihaldhara.todoapp.R
+import com.nihaldhara.todoapp.ui.components.TodoCard
+import com.nihaldhara.todoapp.models.TodoItem
+import com.nihaldhara.todoapp.ui.components.FilterChip
 import com.nihaldhara.todoapp.ui.theme.TodoAppTheme
+import com.nihaldhara.todoapp.ui.viewmodels.MainPageViewmodel
+import com.nihaldhara.todoapp.utils.enums.TodoFilter
 
 @Composable
-fun MainPage(modifier: Modifier) {
-    val todoList = remember { mutableStateListOf<TodoItem>() }
-    var taskInput by remember { mutableStateOf("") }
-    var filter by remember { mutableStateOf(0) }
+fun MainPage(
+    modifier: Modifier,
+    mainPageViewmodel: MainPageViewmodel = hiltViewModel()
+) {
+    val uiState by mainPageViewmodel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
 
     Column(
@@ -65,16 +74,16 @@ fun MainPage(modifier: Modifier) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             TextField(
-                value = taskInput,
-                onValueChange = { taskInput = it },
+                value = uiState.taskInput,
+                onValueChange = { mainPageViewmodel.onTaskInputChange(it) },
                 label = { Text("New Task") }
             )
             IconButton(
                 modifier = Modifier.padding(8.dp),
                 onClick = {
-                    if (taskInput != "") {
-                        todoList.add(TodoItem(taskInput, false))
-                        taskInput = ""
+                    if (uiState.taskInput != "") {
+                        mainPageViewmodel.addTodo(uiState.taskInput)
+                        mainPageViewmodel.onTaskInputChange("")
                     }
                 }
             ) {
@@ -91,26 +100,12 @@ fun MainPage(modifier: Modifier) {
             modifier = Modifier.padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Button(
-                onClick = {
-                    filter = 0
-                }
-            ) {
-                Text("All")
-            }
-            Button(
-                onClick = {
-                    filter = 1
-                }
-            ) {
-                Text("Todo")
-            }
-            Button(
-                onClick = {
-                    filter = 2
-                }
-            ) {
-                Text("Done")
+            TodoFilter.entries.forEach { filter ->
+                FilterChip(
+                    selected = uiState.filter == filter,
+                    onClick = { mainPageViewmodel.onFilterChange(filter) },
+                    label = filter.label
+                )
             }
         }
 
@@ -118,34 +113,23 @@ fun MainPage(modifier: Modifier) {
             state = listState,
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            items(todoList) { todo ->
-                val shouldShow = when (filter) {
-                    0 -> true
-                    1 -> !todo.state
-                    2 -> todo.state
-                    else -> false
-                }
+            items(
+                uiState.filteredTodoItems,
+                key = { it.id }
+            ) { todo ->
 
-                if (shouldShow) {
+                Box(modifier = Modifier.animateItem()) {
                     TodoCard(
                         Modifier.padding(horizontal = 16.dp),
                         todo = todo,
                         onCheckedChange = { state ->
-                            val index = todoList.indexOf(todo)
-                            todoList[index] = todo.copy(state = state)
-                        }
+                            mainPageViewmodel.changeTodoState(todo, state)
+                        },
+                        onDelete = { mainPageViewmodel.deleteTodo(todo.id) }
                     )
                 }
             }
         }
 
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun MainPagePreview() {
-    TodoAppTheme() {
-        MainPage(Modifier)
     }
 }

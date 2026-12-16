@@ -1,19 +1,22 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    id("com.google.devtools.ksp")
+    id("com.google.dagger.hilt.android")
 }
 
 android {
     namespace = "com.nihaldhara.todoapp"
     compileSdk {
-        version = release(36)
+        version = release(37){
+            minorApiLevel = 2
+        }
     }
 
     defaultConfig {
         applicationId = "com.nihaldhara.todoapp"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 
@@ -33,9 +36,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-    kotlinOptions {
-        jvmTarget = "11"
-    }
     buildFeatures {
         compose = true
     }
@@ -50,9 +50,24 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.room3.runtime)
+    ksp(libs.androidx.room3.compiler)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
 
     //Added
-    implementation("androidx.compose.ui:ui-text-google-fonts:1.7.5")
+    implementation(libs.androidx.compose.ui.text.google.fonts)
+
+    // Hilt
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+
+    // Hilt + Compose
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+
+    // Lifecycle
+    implementation(libs.androidx.lifecycle.viewmodel.compose.v2100)
+    implementation(libs.androidx.lifecycle.runtime.compose.v2100)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

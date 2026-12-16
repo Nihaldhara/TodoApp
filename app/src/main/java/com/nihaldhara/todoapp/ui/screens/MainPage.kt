@@ -38,7 +38,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nihaldhara.todoapp.R
 import com.nihaldhara.todoapp.ui.components.TodoCard
 import com.nihaldhara.todoapp.models.TodoItem
+import com.nihaldhara.todoapp.ui.components.AddTodoInput
 import com.nihaldhara.todoapp.ui.components.FilterChip
+import com.nihaldhara.todoapp.ui.components.FilterChipsList
+import com.nihaldhara.todoapp.ui.components.SimpleTodoCardsList
+import com.nihaldhara.todoapp.ui.components.TodoCardsList
 import com.nihaldhara.todoapp.ui.theme.TodoAppTheme
 import com.nihaldhara.todoapp.ui.viewmodels.MainPageViewmodel
 import com.nihaldhara.todoapp.utils.enums.TodoFilter
@@ -49,7 +53,6 @@ fun MainPage(
     mainPageViewmodel: MainPageViewmodel = hiltViewModel()
 ) {
     val uiState by mainPageViewmodel.uiState.collectAsStateWithLifecycle()
-    val listState = rememberLazyListState()
 
     Column(
         modifier = modifier
@@ -68,68 +71,11 @@ fun MainPage(
             fontSize = 64.sp,
         )
 
-        Row(
-            modifier = Modifier.padding(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            TextField(
-                value = uiState.taskInput,
-                onValueChange = { mainPageViewmodel.onTaskInputChange(it) },
-                label = { Text("New Task") }
-            )
-            IconButton(
-                modifier = Modifier.padding(8.dp),
-                onClick = {
-                    if (uiState.taskInput != "") {
-                        mainPageViewmodel.addTodo(uiState.taskInput)
-                        mainPageViewmodel.onTaskInputChange("")
-                    }
-                }
-            ) {
-                Icon(
-                    modifier = Modifier
-                        .size(64.dp),
-                    painter = painterResource(R.drawable.add_circle),
-                    contentDescription = "Add task icon button"
-                )
-            }
-        }
+        AddTodoInput(taskInput = uiState.taskInput, onTaskInputChange = { newInput -> mainPageViewmodel.onTaskInputChange(newInput) }, onAddTodoClicked = { taskInput -> mainPageViewmodel.addTodo(taskInput) })
 
-        Row(
-            modifier = Modifier.padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            TodoFilter.entries.forEach { filter ->
-                FilterChip(
-                    selected = uiState.filter == filter,
-                    onClick = { mainPageViewmodel.onFilterChange(filter) },
-                    label = filter.label
-                )
-            }
-        }
+        FilterChipsList(selectedFilter = uiState.filter, onFilterChange = { newFilter -> mainPageViewmodel.onFilterChange(newFilter) },)
 
-        LazyColumn(
-            state = listState,
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            items(
-                uiState.filteredTodoItems,
-                key = { it.id }
-            ) { todo ->
-
-                Box(modifier = Modifier.animateItem()) {
-                    TodoCard(
-                        Modifier.padding(horizontal = 16.dp),
-                        todo = todo,
-                        onCheckedChange = { state ->
-                            mainPageViewmodel.changeTodoState(todo, state)
-                        },
-                        onDelete = { mainPageViewmodel.deleteTodo(todo.id) }
-                    )
-                }
-            }
-        }
-
+        //TodoCardsList(todoItems = uiState.filteredTodoItems, changeTodoState = { todoItem, state -> mainPageViewmodel.changeTodoState(todoItem, state)}, deleteTodo = { todoId -> mainPageViewmodel.deleteTodo(todoId) })
+        SimpleTodoCardsList(todoItems = uiState.todoItems)
     }
 }

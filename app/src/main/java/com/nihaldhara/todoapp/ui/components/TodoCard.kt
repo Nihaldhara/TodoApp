@@ -40,10 +40,8 @@ fun TodoCard(
         confirmValueChange = { value ->
             if (value == SwipeToDismissBoxValue.EndToStart) {
                 onDelete()
-                true
-            } else {
-                false
             }
+            false
         }
     )
 
@@ -83,7 +81,9 @@ fun TodoCard(
         ElevatedCard(
             modifier = modifier
                 .fillMaxWidth(),
-            onClick = {},
+            onClick = {
+                // TODO EXERCICE bonus : rajouter l'appel d'une méthode qui permet de modifier le nom de la tâche
+            },
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
             ),

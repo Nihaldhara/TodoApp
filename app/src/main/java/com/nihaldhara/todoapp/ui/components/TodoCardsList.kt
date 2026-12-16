@@ -31,7 +31,10 @@ fun TodoCardsList(todoItems: List<TodoItem>, changeTodoState: (TodoItem, Boolean
                     onCheckedChange = { state ->
                         changeTodoState(todo, state)
                     },
-                    onDelete = { deleteTodo(todo.id) }
+                    onDelete = {
+                        // TODO EXERCICE 4 : appeler le callback « deleteTodo » avec l'id.
+                    }
+
                 )
             }
         }

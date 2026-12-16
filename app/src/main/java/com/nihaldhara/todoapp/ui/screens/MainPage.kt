@@ -71,11 +71,20 @@ fun MainPage(
             fontSize = 64.sp,
         )
 
-        AddTodoInput(taskInput = uiState.taskInput, onTaskInputChange = { newInput -> mainPageViewmodel.onTaskInputChange(newInput) }, onAddTodoClicked = { taskInput -> mainPageViewmodel.addTodo(taskInput) })
+        AddTodoInput(
+            taskInput = uiState.taskInput,
+            onTaskInputChange = { newInput -> mainPageViewmodel.onTaskInputChange(newInput) },
+            onAddTodoClicked = { taskInput -> mainPageViewmodel.addTodo(taskInput) }
+        )
 
-        FilterChipsList(selectedFilter = uiState.filter, onFilterChange = { newFilter -> mainPageViewmodel.onFilterChange(newFilter) },)
+        // TODO EXERCICE 3 : décommenter cette ligne pour faire apparaître les filtres.
+        // FilterChipsList(selectedFilter = uiState.filter, onFilterChange = { newFilter -> mainPageViewmodel.onFilterChange(newFilter) })
 
-        //TodoCardsList(todoItems = uiState.filteredTodoItems, changeTodoState = { todoItem, state -> mainPageViewmodel.changeTodoState(todoItem, state)}, deleteTodo = { todoId -> mainPageViewmodel.deleteTodo(todoId) })
+        // TODO EXERCICE 2 : décommenter cette ligne et commenter SimpleTodoCardsList.
+        // TODO EXERCICE 3 : y remplacer « uiState.todoItems » par « uiState.filteredTodoItems ».
+        // TodoCardsList(todoItems = uiState.todoItems, changeTodoState = { todoItem, state -> mainPageViewmodel.changeTodoState(todoItem, state) }, deleteTodo = { todoId -> mainPageViewmodel.deleteTodo(todoId) })
+
         SimpleTodoCardsList(todoItems = uiState.todoItems)
+
     }
 }

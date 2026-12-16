@@ -20,8 +20,14 @@ data class MainPageUiState(
 ) {
     val filteredTodoItems: List<TodoItem>
         get() = when (filter) {
-            TodoFilter.ACTIVE -> todoItems.filter { !it.state }
-            TodoFilter.COMPLETED -> todoItems.filter { it.state }
+            TodoFilter.ACTIVE -> {
+                // TODO EXERCICE 3 : ne garder que les tâches actives.
+                todoItems
+            }
+            TodoFilter.COMPLETED -> {
+                // TODO EXERCICE 3 : ne garder que les tâches complétées.
+                todoItems
+            }
             else -> todoItems
         }
 }
@@ -57,28 +63,40 @@ class MainPageViewmodel @Inject constructor(
         }
     }
 
+    /** Exercice 1 : ajouter des tâches.
+     * La méthode addTodo est appelée à chaque fois que l'utilisateur appuie sur le bouton "+" pour ajouter une nouvelle tâche.
+     * Le paramètre `name` correspond au texte que l'utilisateur a entré dans le champ d'écriture.
+     */
     fun addTodo(name: String) {
         viewModelScope.launch {
-            todoRepository.insert(
-                TodoItem(
-                    name = name,
-                    state = false
-                )
-            )
+            // TODO EXERCICE 1 : créer un nouveau `TodoItem` qui contient le nom reçu en paramètre et qui est initialisé en tant que tâche active.
+
+            //todoRepository.insert(/*Ton nouveau TodoItem*/)
         }
+    }
+
+    /** Exercice 2 : isoler la manipulation du booléen.
+     * La fonction getNewTodoState est appelée à chaque fois que l'utilisateur coche ou décoche une case de tâche.
+     * Le paramètre `currentState` correspond à l'état actuel de la tâche, avant que l'utilisateur clique sur la case à cocher.
+     */
+    private fun getNewTodoState(currentState: Boolean): Boolean {
+        // TODO EXERCICE 2 : renvoyer l'inverse de la valeur reçue.
+        return currentState
+    }
+
+    fun changeTodoState(todo: TodoItem, state: Boolean) {
+        // La case à cocher fournit l'état demandé. On ignore un événement identique
+        // à l'état actuel, puis on apprend à calculer le nouvel état à partir de l'ancien.
+        if (state == todo.state) return
+        viewModelScope.launch {
+            todoRepository.update(todo.copy(state = getNewTodoState(todo.state)))
+        }
+
     }
 
     fun deleteTodo(id: Int) {
         viewModelScope.launch {
             todoRepository.delete(id)
-        }
-    }
-
-    fun changeTodoState(todo: TodoItem, state: Boolean) {
-        viewModelScope.launch {
-            todoRepository.update(
-                todo.copy(state = state)
-            )
         }
     }
 }

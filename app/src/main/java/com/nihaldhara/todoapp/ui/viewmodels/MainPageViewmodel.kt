@@ -1,5 +1,6 @@
 package com.nihaldhara.todoapp.ui.viewmodels
 
+import android.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nihaldhara.todoapp.data.repositories.TodoRepository
@@ -16,17 +17,18 @@ import javax.inject.Inject
 data class MainPageUiState(
     val todoItems: List<TodoItem> = emptyList(),
     val taskInput: String = "",
-    val filter: TodoFilter = TodoFilter.ALL
+    val filter: TodoFilter = TodoFilter.ALL,
+    val darkTheme: Boolean = true
 ) {
     val filteredTodoItems: List<TodoItem>
         get() = when (filter) {
             TodoFilter.ACTIVE -> {
                 // TODO EXERCICE 3 : ne garder que les tâches actives.
-                todoItems
+                todoItems.filter {!it.state}
             }
             TodoFilter.COMPLETED -> {
                 // TODO EXERCICE 3 : ne garder que les tâches complétées.
-                todoItems
+                todoItems.filter {it.state}
             }
             else -> todoItems
         }
@@ -70,9 +72,19 @@ class MainPageViewmodel @Inject constructor(
     fun addTodo(name: String) {
         viewModelScope.launch {
             // TODO EXERCICE 1 : créer un nouveau `TodoItem` qui contient le nom reçu en paramètre et qui est initialisé en tant que tâche active.
-
-            //todoRepository.insert(/*Ton nouveau TodoItem*/)
+             val newItem = TodoItem(name = name, state =  false)
+            todoRepository.insert(newItem)
         }
+    }
+
+    fun changeTodoName(todo: TodoItem, newname: String) {
+        // La case à cocher fournit l'état demandé. On ignore un événement identique
+        // à l'état actuel, puis on apprend à calculer le nouvel état à partir de l'ancien.
+        if (newname == todo.name) return
+        viewModelScope.launch {
+            todoRepository.update(todo.copy(name = newname))
+        }
+
     }
 
     /** Exercice 2 : isoler la manipulation du booléen.
@@ -81,8 +93,8 @@ class MainPageViewmodel @Inject constructor(
      */
     private fun getNewTodoState(currentState: Boolean): Boolean {
         // TODO EXERCICE 2 : renvoyer l'inverse de la valeur reçue.
-        return currentState
-    }
+        return !currentState
+        }
 
     fun changeTodoState(todo: TodoItem, state: Boolean) {
         // La case à cocher fournit l'état demandé. On ignore un événement identique

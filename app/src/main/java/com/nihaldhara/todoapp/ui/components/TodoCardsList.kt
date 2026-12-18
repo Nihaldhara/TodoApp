@@ -12,7 +12,13 @@ import androidx.compose.ui.unit.dp
 import com.nihaldhara.todoapp.models.TodoItem
 
 @Composable
-fun TodoCardsList(todoItems: List<TodoItem>, changeTodoState: (TodoItem, Boolean) -> Unit, deleteTodo: (todoId: Int) -> Unit) {
+fun TodoCardsList(
+    todoItems: List<TodoItem>,
+    changeTodoState: (TodoItem, Boolean) -> Unit,
+    deleteTodo: (todoId: Int) -> Unit,
+    onSaveName: (TodoItem, String) -> Unit
+
+) {
     val listState = rememberLazyListState()
 
     LazyColumn(
@@ -32,9 +38,11 @@ fun TodoCardsList(todoItems: List<TodoItem>, changeTodoState: (TodoItem, Boolean
                         changeTodoState(todo, state)
                     },
                     onDelete = {
-                        // TODO EXERCICE 4 : appeler le callback « deleteTodo » avec l'id.
-                    }
+                        deleteTodo(todo.id)
+                    },
+                    onSaveName = { todo, newname -> onSaveName(todo, newname)
 
+                    }
                 )
             }
         }

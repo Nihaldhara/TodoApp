@@ -7,6 +7,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.nihaldhara.todoapp.ui.screens.MainPage
 import com.nihaldhara.todoapp.ui.theme.TodoAppTheme
@@ -18,12 +22,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            TodoAppTheme {
+            var darkTheme by remember { mutableStateOf(false)
+            }
+            TodoAppTheme(darkTheme) {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     MainPage(
                         Modifier.padding(
                             innerPadding
-                        )
+                        ),
+                        switchTheme = { darkTheme = !darkTheme}
                     )
                 }
             }
